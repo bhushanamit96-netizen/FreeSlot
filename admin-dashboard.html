@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — FreeSlot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/logo-mark.svg">
+  <link rel="stylesheet" href="../css/tokens.css?v=20261229j">
+  <link rel="stylesheet" href="../css/base.css?v=20261229j">
+  <link rel="stylesheet" href="../css/layout.css?v=20261229j">
+  <link rel="stylesheet" href="../css/dashboards.css?v=20261229n">
+</head>
+<body class="auth-locked" data-i18n-doc-title="admin_dashboard">
+  <a class="skip-link" href="#main-content" data-i18n="skip_to_content">Skip to main content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Admin navigation">
+      <div class="sidebar-top">
+        <a class="brand brand-light" href="../index.html">
+          <img src="../assets/icons/logo-mark.svg" alt="" width="34" height="34">
+          <span>FreeSlot</span>
+        </a>
+
+        <div class="sidebar-society">
+          <small data-i18n="society_scoped_admin">Society-Scoped Admin</small>
+          <strong id="admin-society-name" data-i18n="loading_society">Loading society...</strong>
+          <span style="font-size: var(--text-xs); color: rgba(255,255,255,0.72);" data-i18n="own_society_only">Own society only</span>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <button type="button" class="sidebar-link is-active" data-view-target="approvals" aria-current="page">
+            <span data-i18n="approvals_queue">Approvals Queue</span>
+            <span class="sidebar-count" id="admin-pending-count">0</span>
+          </button>
+          <button type="button" class="sidebar-link" data-view-target="users">
+            <span data-i18n="users_directory">Users Directory</span>
+          </button>
+          <button type="button" class="sidebar-link" data-view-target="bookings">
+            <span data-i18n="bookings_monitor">Bookings Monitor</span>
+          </button>
+          <button type="button" class="sidebar-link" data-view-target="revenue">
+            <span data-i18n="nav_demo_revenue">Demo Revenue</span>
+          </button>
+          <button type="button" class="sidebar-link" data-view-target="categories">
+            <span data-i18n="service_categories">Service Categories</span>
+          </button>
+          <button type="button" class="sidebar-link" data-view-target="complaints">
+            <span data-i18n="complaints">Complaints</span>
+            <span class="sidebar-count" id="admin-complaint-count">0</span>
+          </button>
+          <button type="button" class="sidebar-link" data-view-target="logs">
+            <span data-i18n="activity_logs">Activity Logs</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <a class="sidebar-link" href="../index.html" data-i18n="nav_back_home">Back to Home</a>
+        <button type="button" class="sidebar-link" data-logout data-i18n="nav_sign_out">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" data-open-drawer="admin-drawer" data-i18n-aria-label="nav_open_menu" aria-label="Open menu">☰</button>
+          <span class="topbar-title" data-i18n="admin_dashboard">Admin Console</span>
+          <span class="badge badge-purple" data-i18n="role_ADMIN">ADMIN</span>
+        </div>
+        <div class="topbar-actions">
+          <select class="lang-select" data-lang-select aria-label="Language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="te">తెలుగు</option>
+          </select>
+          <span class="badge badge-purple" id="admin-topbar-society" data-i18n="adm_assigned_society">Assigned Society</span>
+          <button type="button" class="btn btn-outline btn-sm" data-logout data-i18n="nav_sign_out">Sign Out</button>
+        </div>
+      </header>
+
+      <main class="app-content" id="main-content">
+        <div class="preview-banner" role="note">
+          <span data-i18n="adm_security_banner">Society Isolation Active: role and approval_status are strictly separate. Approving a member updates only approval_status.</span>
+          <span class="badge badge-purple" id="admin-banner-society" data-i18n="adm_assigned_society">Assigned Society</span>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card kpi-card-accent">
+            <div class="kpi-label" data-i18n="adm_kpi_pending">Pending Approvals</div>
+            <div class="kpi-value" id="admin-kpi-pending">0</div>
+            <div class="kpi-sub" data-i18n="adm_kpi_pending_sub">Residents &amp; workers awaiting review</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label" data-i18n="adm_kpi_workers">Verified Workers</div>
+            <div class="kpi-value" id="admin-kpi-workers">0</div>
+            <div class="kpi-sub" id="admin-kpi-workers-sub"></div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label" data-i18n="adm_kpi_bookings">Monitored Bookings</div>
+            <div class="kpi-value" id="admin-kpi-bookings">0</div>
+            <div class="kpi-sub" data-i18n="adm_kpi_bookings_sub">Active &amp; recent</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label" data-i18n="adm_kpi_complaints">Open Complaints</div>
+            <div class="kpi-value" id="admin-kpi-complaints">0</div>
+            <div class="kpi-sub" data-i18n="adm_kpi_complaints_sub">Requires attention</div>
+          </article>
+        </div>
+
+        <section class="view-panel" data-view="approvals" aria-labelledby="approvals-heading">
+          <div class="page-intro">
+            <div>
+              <h1 id="approvals-heading" data-i18n="adm_approvals_heading">Society member approvals</h1>
+              <p id="approvals-sub-text" data-i18n="adm_approvals_sub">Review pending Resident and Worker accounts inside your society.</p>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="approvals-table-caption" class="table-wrapper">
+            <table class="data-table">
+              <caption id="approvals-table-caption" data-i18n="adm_approvals_caption">Pending approval requests</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="adm_col_member">Member</th>
+                  <th scope="col" data-i18n="adm_col_role_fixed">Role (Fixed)</th>
+                  <th scope="col" data-i18n="adm_col_details">Details</th>
+                  <th scope="col" data-i18n="adm_col_approval">Approval Status</th>
+                  <th scope="col" data-i18n="adm_col_action">Action</th>
+                </tr>
+              </thead>
+              <tbody id="approvals-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view-panel" data-view="users" aria-labelledby="users-heading" hidden>
+          <div class="page-intro">
+            <div>
+              <h1 id="users-heading" data-i18n="adm_users_heading">Users directory</h1>
+              <p id="users-sub-text" data-i18n="adm_users_sub">All accounts scoped to your society with separate role and approval columns.</p>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="users-table-caption" class="table-wrapper">
+            <table class="data-table">
+              <caption id="users-table-caption" data-i18n="adm_users_heading">Users directory</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="adm_col_name">Name</th>
+                  <th scope="col" data-i18n="adm_col_role">Role</th>
+                  <th scope="col" data-i18n="adm_col_approval">Approval Status</th>
+                  <th scope="col" data-i18n="adm_col_details">Details</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view-panel" data-view="bookings" aria-labelledby="admin-bookings-heading" hidden>
+          <div class="page-intro">
+            <div>
+              <h1 id="admin-bookings-heading" data-i18n="adm_bookings_heading">Bookings monitor</h1>
+              <p data-i18n="adm_bookings_sub">Real-time overview of society booking statuses and timeouts.</p>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="admin-bookings-caption" class="table-wrapper">
+            <table class="data-table">
+              <caption id="admin-bookings-caption" data-i18n="adm_bookings_caption">Recent society bookings</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="adm_col_id">ID</th>
+                  <th scope="col" data-i18n="adm_col_resident">Resident</th>
+                  <th scope="col" data-i18n="adm_col_worker">Worker</th>
+                  <th scope="col" data-i18n="adm_col_service">Service</th>
+                  <th scope="col" data-i18n="adm_col_status">Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-bookings-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view-panel" data-view="revenue" aria-labelledby="admin-revenue-heading" hidden>
+          <div class="page-intro">
+            <div>
+              <h1 id="admin-revenue-heading" data-i18n="adm_rev_heading">Demo Platform Revenue</h1>
+              <p data-i18n="adm_rev_sub">Simulated 5% platform fees and transaction ledger scoped to your society.</p>
+            </div>
+            <span class="badge badge-pending" data-i18n="demo_payment_badge">DEMO PAYMENT</span>
+          </div>
+
+          <div class="demo-banner" role="note" data-i18n="demo_revenue_disclaimer">
+            Society-scoped demonstration platform revenue (5% fee). No real funds are processed.
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card kpi-card-accent">
+              <div class="kpi-label" data-i18n="adm_kpi_demo_revenue">Total Demo Revenue (5%)</div>
+              <div class="kpi-value" id="adm-kpi-revenue">₹0.00</div>
+              <div class="kpi-sub" data-i18n="adm_kpi_demo_revenue_sub">Platform fees from DEMO_SUCCESS</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label" data-i18n="adm_kpi_success_tx">Successful Transactions</div>
+              <div class="kpi-value" id="adm-kpi-tx-success">0</div>
+              <div class="kpi-sub" data-i18n="status_DEMO_SUCCESS">DEMO SUCCESS</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label" data-i18n="adm_kpi_failed_tx">Failed Transactions</div>
+              <div class="kpi-value" id="adm-kpi-tx-failed">0</div>
+              <div class="kpi-sub" data-i18n="status_DEMO_FAILED">DEMO FAILED</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label" data-i18n="adm_kpi_service_vol">Demo Service Volume</div>
+              <div class="kpi-value" id="adm-kpi-service-vol">₹0.00</div>
+              <div class="kpi-sub" data-i18n="demo_payment_badge">DEMO PAYMENT</div>
+            </article>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="admin-revenue-caption" class="table-wrapper">
+            <table class="data-table">
+              <caption id="admin-revenue-caption" data-i18n="adm_rev_caption">Demo payment transaction history</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="adm_col_tx_id">Transaction ID</th>
+                  <th scope="col" data-i18n="wrk_col_booking">Booking Ref</th>
+                  <th scope="col" data-i18n="adm_col_resident">Resident</th>
+                  <th scope="col" data-i18n="adm_col_worker">Worker</th>
+                  <th scope="col" data-i18n="adm_col_society">Society</th>
+                  <th scope="col" data-i18n="adm_col_service_amt">Service Amount</th>
+                  <th scope="col" data-i18n="adm_col_fee">Platform Fee (5%)</th>
+                  <th scope="col" data-i18n="adm_col_total">Total</th>
+                  <th scope="col" data-i18n="adm_col_status">Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-revenue-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view-panel" data-view="categories" aria-labelledby="categories-heading" hidden>
+          <div class="page-intro">
+            <div>
+              <h1 id="categories-heading" data-i18n="adm_categories_heading">Service categories</h1>
+              <p data-i18n="adm_categories_sub">Manage household service types offered in your society.</p>
+            </div>
+          </div>
+
+          <form class="toolbar" id="add-category-form">
+            <div class="field">
+              <label for="new-category-name" data-i18n="adm_add_cat_label">Add new service category</label>
+              <input type="text" id="new-category-name" name="name" placeholder="e.g. Gardener, Electrician" data-i18n-placeholder="adm_add_cat_ph" required>
+            </div>
+            <button type="submit" class="btn btn-primary" data-i18n="adm_add_cat_btn">Add Category</button>
+          </form>
+
+          <div class="category-grid" id="categories-grid"></div>
+        </section>
+
+        <section class="view-panel" data-view="complaints" aria-labelledby="complaints-heading" hidden>
+          <div class="page-intro">
+            <div>
+              <h1 id="complaints-heading" data-i18n="adm_complaints_heading">Society Complaints</h1>
+              <p data-i18n="adm_complaints_sub">Review complaints submitted directly by residents and workers inside your society.</p>
+            </div>
+          </div>
+
+          <search>
+            <form class="toolbar" id="admin-complaint-filters" aria-label="Filter complaints">
+              <div class="field">
+                <label for="adm-cmp-q" data-i18n="adm_cmp_search">Search ID or name</label>
+                <input type="search" id="adm-cmp-q" placeholder="e.g. #1, Priya, Sunita" data-i18n-placeholder="adm_cmp_search_ph">
+              </div>
+              <div class="field">
+                <label for="adm-cmp-status" data-i18n="adm_col_status">Status</label>
+                <select id="adm-cmp-status">
+                  <option value="" data-i18n="adm_cmp_all_statuses">All statuses</option>
+                  <option value="SUBMITTED" data-i18n="status_SUBMITTED">SUBMITTED</option>
+                  <option value="UNDER_REVIEW" data-i18n="status_UNDER_REVIEW">UNDER REVIEW</option>
+                  <option value="WAITING_FOR_RESPONSE" data-i18n="status_WAITING_FOR_RESPONSE">WAITING RESPONSE</option>
+                  <option value="RESOLVED" data-i18n="status_RESOLVED">RESOLVED</option>
+                  <option value="REJECTED" data-i18n="status_REJECTED">REJECTED</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="adm-cmp-role" data-i18n="adm_cmp_role">Complainant role</label>
+                <select id="adm-cmp-role">
+                  <option value="" data-i18n="adm_cmp_all_roles">All roles</option>
+                  <option value="RESIDENT" data-i18n="role_RESIDENT">RESIDENT</option>
+                  <option value="WORKER" data-i18n="role_WORKER">WORKER</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="adm-cmp-category" data-i18n="adm_cmp_category">Category</label>
+                <select id="adm-cmp-category">
+                  <option value="" data-i18n="adm_cmp_all_cats">All categories</option>
+                  <option value="Poor Work Quality" data-i18n="cat_Poor Work Quality">Poor Work Quality</option>
+                  <option value="Incomplete Work" data-i18n="cat_Incomplete Work">Incomplete Work</option>
+                  <option value="Unprofessional Behaviour" data-i18n="cat_Unprofessional Behaviour">Unprofessional Behaviour</option>
+                  <option value="Worker Did Not Arrive" data-i18n="cat_Worker Did Not Arrive">Worker Did Not Arrive</option>
+                  <option value="Payment Dispute" data-i18n="cat_Payment Dispute">Payment Dispute</option>
+                  <option value="False Booking" data-i18n="cat_False Booking">False Booking</option>
+                  <option value="Misconduct" data-i18n="cat_Misconduct">Misconduct</option>
+                  <option value="Miscommunication" data-i18n="cat_Miscommunication">Miscommunication</option>
+                  <option value="Other" data-i18n="cat_Other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="adm-cmp-from" data-i18n="adm_cmp_from">From date</label>
+                <input type="date" id="adm-cmp-from">
+              </div>
+              <div class="field">
+                <label for="adm-cmp-to" data-i18n="adm_cmp_to">To date</label>
+                <input type="date" id="adm-cmp-to">
+              </div>
+              <button type="reset" class="btn btn-ghost" data-i18n="res_reset">Reset</button>
+            </form>
+          </search>
+
+          <div class="stack-list" id="complaints-list"></div>
+        </section>
+
+        <section class="view-panel" data-view="logs" aria-labelledby="logs-heading" hidden>
+          <div class="page-intro">
+            <div>
+              <h1 id="logs-heading" data-i18n="adm_logs_heading">Activity Logs</h1>
+              <p data-i18n="adm_logs_sub">Immutable audit log for your assigned society.</p>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="logs-table-caption" class="table-wrapper">
+            <table class="data-table">
+              <caption id="logs-table-caption" data-i18n="adm_logs_caption">Recent activity logs</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="adm_col_time">Time</th>
+                  <th scope="col" data-i18n="adm_col_actor">Actor</th>
+                  <th scope="col" data-i18n="adm_col_action">Action</th>
+                  <th scope="col" data-i18n="adm_col_summary">Summary</th>
+                </tr>
+              </thead>
+              <tbody id="activity-logs-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <nav class="mobile-bottom-nav" aria-label="Admin quick navigation">
+    <button type="button" class="bottom-nav-btn is-active" data-view-target="approvals" data-i18n="adm_mob_approvals">Approvals</button>
+    <button type="button" class="bottom-nav-btn" data-view-target="bookings" data-i18n="adm_mob_bookings">Bookings</button>
+    <button type="button" class="bottom-nav-btn" data-view-target="revenue" data-i18n="adm_mob_revenue">Revenue</button>
+    <button type="button" class="bottom-nav-btn" data-view-target="complaints" data-i18n="complaints">Complaints</button>
+    <button type="button" class="bottom-nav-btn" data-view-target="logs" data-i18n="adm_mob_logs">Logs</button>
+  </nav>
+
+  <dialog class="drawer-dialog" id="admin-drawer" closedby="any" aria-label="Admin menu">
+    <div class="drawer-inner">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: var(--space-6);">
+          <span class="brand brand-light">
+            <img src="../assets/icons/logo-mark.svg" alt="" width="30" height="30">
+            <span>FreeSlot</span>
+          </span>
+          <button type="button" class="dialog-close" data-close-dialog="admin-drawer" data-i18n-aria-label="nav_close_menu" aria-label="Close menu">×</button>
+        </div>
+        <nav class="sidebar-nav">
+          <button type="button" class="sidebar-link is-active" data-view-target="approvals" data-close-dialog="admin-drawer" data-i18n="approvals_queue">Approvals Queue</button>
+          <button type="button" class="sidebar-link" data-view-target="users" data-close-dialog="admin-drawer" data-i18n="users_directory">Users Directory</button>
+          <button type="button" class="sidebar-link" data-view-target="bookings" data-close-dialog="admin-drawer" data-i18n="bookings_monitor">Bookings Monitor</button>
+          <button type="button" class="sidebar-link" data-view-target="revenue" data-close-dialog="admin-drawer" data-i18n="nav_demo_revenue">Demo Revenue</button>
+          <button type="button" class="sidebar-link" data-view-target="categories" data-close-dialog="admin-drawer" data-i18n="service_categories">Service Categories</button>
+          <button type="button" class="sidebar-link" data-view-target="complaints" data-close-dialog="admin-drawer" data-i18n="complaints">Complaints</button>
+          <button type="button" class="sidebar-link" data-view-target="logs" data-close-dialog="admin-drawer" data-i18n="activity_logs">Activity Logs</button>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <a class="sidebar-link" href="../index.html" data-i18n="nav_back_home">Back to Home</a>
+        <button type="button" class="sidebar-link" data-logout data-i18n="nav_sign_out">Sign Out</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="admin-complaint-dialog" class="dialog-wide" closedby="any" aria-labelledby="adm-cmp-modal-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <h1 id="adm-cmp-modal-title" data-i18n="adm_cmp_modal_title">Manage Complaint</h1>
+          <p id="adm-cmp-modal-sub" style="font-size: var(--text-sm); color: var(--color-text-muted); margin-block-start: 0.2rem;"></p>
+        </div>
+        <button type="button" class="dialog-close" data-close-dialog="admin-complaint-dialog" data-i18n-aria-label="nav_close_dialog" aria-label="Close dialog">×</button>
+      </div>
+
+      <div id="adm-cmp-modal-details"></div>
+
+      <form id="admin-complaint-form" style="margin-block-start: var(--space-5);">
+        <input type="hidden" id="adm-cmp-id">
+
+        <div class="field">
+          <label for="adm-cmp-new-status" data-i18n="adm_col_status">Status</label>
+          <select id="adm-cmp-new-status" required>
+            <option value="SUBMITTED" data-i18n="status_SUBMITTED">SUBMITTED</option>
+            <option value="UNDER_REVIEW" data-i18n="status_UNDER_REVIEW">UNDER REVIEW</option>
+            <option value="WAITING_FOR_RESPONSE" data-i18n="status_WAITING_FOR_RESPONSE">WAITING RESPONSE</option>
+            <option value="RESOLVED" data-i18n="status_RESOLVED">RESOLVED</option>
+            <option value="REJECTED" data-i18n="status_REJECTED">REJECTED</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="adm-cmp-response" data-i18n="adm_cmp_response_lbl">Response to complainant (visible to complainant)</label>
+          <textarea id="adm-cmp-response" maxlength="2000" placeholder="Share an update or reply with the complainant..." data-i18n-placeholder="adm_cmp_response_ph"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="adm-cmp-reason" data-i18n="adm_cmp_reason_lbl">Resolution / rejection reason (required for RESOLVED or REJECTED)</label>
+          <textarea id="adm-cmp-reason" maxlength="1000" placeholder="Explain how this dispute was resolved or why it was rejected..." data-i18n-placeholder="adm_cmp_reason_ph"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="adm-cmp-internal" data-i18n="adm_cmp_internal_lbl">Internal investigation notes (Admin ONLY — never visible to members)</label>
+          <textarea id="adm-cmp-internal" maxlength="2000" placeholder="Confidential admin notes..." data-i18n-placeholder="adm_cmp_internal_ph"></textarea>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-outline" data-close-dialog="admin-complaint-dialog" data-i18n="res_cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="adm_save_update">Save Update</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="../js/i18n.js?v=20261229n" defer></script>
+  <script src="../js/ui-helpers.js?v=20261229n" defer></script>
+  <script src="../js/api.js?v=20261229n" defer></script>
+  <script src="../js/complaints-ui.js?v=20261229n" defer></script>
+  <script src="../js/admin.js?v=20261229n" defer></script>
+</body>
+</html>
